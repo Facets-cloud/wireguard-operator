@@ -69,6 +69,22 @@ func TestIptableRules(t *testing.T) {
 -A 10-8-0-9 -d 10.8.0.1 -p icmp -j ACCEPT
 -A 10-8-0-9 -d 10.8.0.9 -j ACCEPT
 -A 10-8-0-9 -d 100.64.0.10 -p UDP --dport 53 -j ACCEPT
+-A 10-8-0-9 -j REJECT --reject-with icmp-port-unreachable
+# end of rules for peer 10.8.0.9`,
+		},
+		{
+			name:            "Nil networkPolicies are default-deny",
+			peerIp:          "10.8.0.9",
+			kubeDnsIp:       "100.64.0.10",
+			wgServerIp:      "10.8.0.1",
+			networkPolicies: nil,
+			expectedIptableRules: `# start of rules for peer 10.8.0.9
+:10-8-0-9 - [0:0]
+-A FORWARD -s 10.8.0.9 -j 10-8-0-9
+-A 10-8-0-9 -d 10.8.0.1 -p icmp -j ACCEPT
+-A 10-8-0-9 -d 10.8.0.9 -j ACCEPT
+-A 10-8-0-9 -d 100.64.0.10 -p UDP --dport 53 -j ACCEPT
+-A 10-8-0-9 -j REJECT --reject-with icmp-port-unreachable
 # end of rules for peer 10.8.0.9`,
 		},
 		{
