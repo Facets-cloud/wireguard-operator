@@ -81,10 +81,9 @@ func GenerateIptableRulesFromNetworkPolicies(policies v1alpha1.EgressNetworkPoli
 		}
 	}
 
-	// if policies are defined impose an implicit deny all
-	if len(policies) != 0 {
-		rules = append(rules, fmt.Sprintf("-A %s -j REJECT --reject-with icmp-port-unreachable", peerChain))
-	}
+	// implicit deny all, also when no policies are defined: a peer without
+	// egress policies must not fall through to FORWARD ACCEPT (default-deny)
+	rules = append(rules, fmt.Sprintf("-A %s -j REJECT --reject-with icmp-port-unreachable", peerChain))
 
 	// add a comment
 	rules = append(rules, fmt.Sprintf("# end of rules for peer %s", peerIp))
